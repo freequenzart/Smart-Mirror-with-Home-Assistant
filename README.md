@@ -8,6 +8,8 @@ I have tried alot of ways to create a simple and efficient Kiosk mode with a Ras
 
 Do not be afraid off the `long` text. the most stuff is copy and paste and some configs :-)
 
+A helpfull addition can be found here: [freequenzart/img-frame](https://github.com/freequenzart/img-frame). This automates the most of the steps and is ready afterwards if you have no special resolutions.
+
 ## Hardware
 
 - Rasperry Pi Zero 2
