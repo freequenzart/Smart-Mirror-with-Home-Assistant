@@ -1,53 +1,71 @@
 # Smart Mirror with Home Assistant
-Step by Step Creation of a Smart Mirror with Home Assistant. This is not ready yet.
+Step-by-step guide to creating a smart mirror with Home Assistant. This guide is not complete yet.
+
+## Table of Contents
+
+- [Intro](#intro)
+- [Hardware](#hardware)
+- [Kiosk Mode Setup](#kiosk-mode-setup)
+  - [OS](#os)
+  - [Set Up the OS](#set-up-the-os)
+  - [Additional Software Packages and Settings](#additional-software-packages-and-settings)
+- [Turn the Monitor On/Off Based on Movement](#turn-the-monitor-onoff-based-on-movement)
+  - [Hardware](#hardware-1)
+  - [Required Files](#required-files)
+  - [Autostart](#autostart)
+  - [X Server Crashes After Changing the Hostname](#x-server-crashes-after-changing-the-hostname)
+- [Smart Mirror Dashboard Setup](#smart-mirror-dashboard-setup)
+  - [Basics](#basics)
+  - [Advanced Setup](#advanced-setup)
+- [Summary](#summary)
 
 ## Intro
-I had the idea to get rid of my old smart mirror, which is made with Magic Mirror. Do not get me wrong: Magic Mirror is es really greate solution but for me it was hard to maintain both software stacks.
+I had the idea to replace my old smart mirror, which was built with Magic Mirror. Do not get me wrong: Magic Mirror is a really great solution, but it was hard for me to maintain both software stacks.
 
-I have tried alot of ways to create a simple and efficient Kiosk mode with a Raspberry Pi zero 2. The following instructions sums up all my issues and solutions.
+I have tried a lot of ways to create a simple and efficient kiosk mode with a Raspberry Pi Zero 2. The following instructions summarize the issues I encountered and their solutions.
 
-Do not be afraid off the `long` text. the most stuff is copy and paste and some configs :-)
+Do not be afraid of the `long` text. Most of it is copying and pasting, plus some configuration :-)
 
-A helpfull addition can be found here: [freequenzart/img-frame](https://github.com/freequenzart/img-frame). This automates the most of the steps and is ready afterwards if you have no special resolutions.
+A helpful addition can be found here: [freequenzart/img-frame](https://github.com/freequenzart/img-frame). It automates most of the steps and gets you up and running if you do not need a custom display resolution.
 
 ## Hardware
 
-- Rasperry Pi Zero 2
-- Power Supply
+- Raspberry Pi Zero 2
+- Power supply
 - Cables
-- PIR Sensor OR RCWL-0516 _(for movement detection to turn on/off the monitor)_
+- PIR sensor or RCWL-0516 _(for movement detection to turn the monitor on/off)_
 - Monitor
-- SD Card
-- Mouse / Keyboard for the start
+- SD card
+- Mouse / keyboard for the initial setup
 
-You know, stuff to build a smart mirror or an kiosk system :-)
+You know, stuff to build a smart mirror or a kiosk system :-)
 
 
-## Installations for the Kiosk Mode
+## Kiosk Mode Setup
 
-My basic source for this was here: https://blog.r0b.io/post/minimal-rpi-kiosk/ 
-For trixie change, some info comes from here: https://alessandroscola.com/en/computers/web-kiosk-with-raspberry-pi-and-debian-13-trixie
+My main source was: https://blog.r0b.io/post/minimal-rpi-kiosk/
+Some information about the Trixie changes comes from here: https://alessandroscola.com/en/computers/web-kiosk-with-raspberry-pi-and-debian-13-trixie
 
 
 ### OS
-The newest Trixie light version is working, too now. I have documented the changes in this document and above you find the source for it.
+The latest Trixie Lite version now works, too. I have documented the changes in this guide and linked the source above.
 
-The old efficient way I found starts with installing **Raspberry Pi OS (Legacy) Lite** from here: https://www.raspberrypi.com/software/operating-systems/ or with the **PI Imager** .
+The original approach I found starts with installing **Raspberry Pi OS (Legacy) Lite** from here: https://www.raspberrypi.com/software/operating-systems/ or with **Raspberry Pi Imager**.
 
-### Setup the OS
-After you start the PI the first time and the installation is complete go to the PI Config:
+### Set Up the OS
+After you start the Pi for the first time and the installation is complete, open the Pi configuration tool:
 ```bash
 sudo raspi-config
 ```
 
-There you have to activate ssh:
+Enable SSH there:
 
 1. (3) Interface Options
 2. (I2) SSH
 3. Yes and ENTER
 4. Finish
 
-And now we setup the Boot Options to autologin with console:
+Now configure the boot options for console autologin:
 
 1. (1) System Options
 2. (S5) Boot / Auto Login
@@ -60,24 +78,24 @@ For Trixie autologin:
 2. (S6) Auto Login
 3. Yes and ENTER
 
-### Additional Software packages and settings
-Now you can go on locally or by ssh.
+### Additional Software Packages and Settings
+Now you can continue locally or via SSH.
 
-#### 1.: update packages list (I think^^)
+#### 1. Update the Package List
 ```bash
 sudo apt-get update -qq
 ```
 
-#### 2.: install the packages
+#### 2. Install the Packages
 ```bash
 sudo apt-get install --no-install-recommends xserver-xorg-video-all \
   xserver-xorg-input-all xserver-xorg-core xinit x11-xserver-utils \
   chromium-browser unclutter
 ```
 
-!!! New installations use ```chromium``` instead of ```chromium-browser``` .
+!!! New installations use `chromium` instead of `chromium-browser`.
 
-#### 3.: create the .bash_profile
+#### 3. Create the .bash_profile
 ```bash
 nano /home/pi/.bash_profile
 ```
@@ -88,10 +106,10 @@ then
   startx
 fi
 ```
-save `ctrl + s` and close `ctrl + x`
-> to automatically start the gui. There's a check for the bash context first, so you don't accidentally start chromium whenever you ssh in.
+Save with `Ctrl + S` and close with `Ctrl + X`.
+> This automatically starts the GUI. It checks the display and terminal first, so you do not accidentally start Chromium whenever you connect via SSH.
 
-#### 4.: create the .xinitrc
+#### 4. Create the .xinitrc
 ```bash
 nano /home/pi/.xinitrc
 ```
@@ -119,48 +137,48 @@ chromium-browser http://IP.TO.YOUR.HA:8123 \
   --disable-pinch \
   --accept-lang=de-DE
 ```
-save `ctrl + s` and close `ctrl + x`
+Save with `Ctrl + S` and close with `Ctrl + X`.
 **<u>Important things:</u>**
-1. if you later in the process <u>rotate</u> your display, you have to change the <u>window-size</u> or if you have not a Full HD Display!
-2. <u>accept-lang=de-DE</u> should represent the language you need in the kiosk system because if you not set this, javascript stuff like dates will be handled in english: e.g.: http://www.lingoes.net/en/translator/langcode.htm
-3. In newer installations ```--overscroll-history-navigation=0 ``` is not working. YOu need to extend ```disable-features=TranslateUI, OverscrollHistoryNavigation``` or start chromium without kiost and fullscreen and surf to ```chrome://settings/``` and go to accessibility and deactivate switch bitween sites.
+1. If you later <u>rotate</u> your display or do not have a Full HD display, adjust the <u>window-size</u> accordingly.
+2. <u>accept-lang=de-DE</u> should match the language you need in the kiosk system. Otherwise, JavaScript output such as dates will be displayed in English. Language codes can be found here: http://www.lingoes.net/en/translator/langcode.htm
+3. In newer installations, `--overscroll-history-navigation=0` does not work. Add `OverscrollHistoryNavigation` to the `--disable-features` option, or start Chromium without kiosk and fullscreen mode, open `chrome://settings/`, go to Accessibility, and disable switching between pages.
 
-#### 5.: the grafic settings
-To get some "old" code running we have to deactivate the "new" graphics driver. This may harm the hardware support, but in my case every thing works fine.
+#### 5. Graphics Settings
+To get some "old" code running, we have to deactivate the "new" graphics driver. This may affect hardware support, but in my case everything works fine.
 
 ```bash
 sudo nano /boot/config.txt
 ```
 
-1. command out the following line with #
+1. Comment out the following line with `#`:
 ```bash
 dtoverlay=vc4-kms-v3d
 ```
-On my Trixie System on an Raspberri Pi 3 I had to add ```dtoverlay=vc4-fkms-v3d``` for fake drivers. After that it worked. With the monitor on/off stuff down below.
+On my Trixie system running on a Raspberry Pi 3, I had to add `dtoverlay=vc4-fkms-v3d` for the fake KMS driver. After that, it worked with the monitor on/off scripts below.
 
-2. add `gpu_mem=128`
-3. add `display_hdmi_rotate=3` if you want to rotate your display.
+2. Add `gpu_mem=128`.
+3. Add `display_hdmi_rotate=3` if you want to rotate your display.
 1 = 90°, 2 = 180° and 3 = 270°
-4. save `ctrl + s` and close `ctrl + x`
+4. Save with `Ctrl + S` and close with `Ctrl + X`.
 
 ```bash
 sudo reboot
 ```
 
-## Auto On/Off Monitor on Movement
-If you want to power off you monitor with an script and turn it back on movement, follow the next steps.
-The Scripts based on the scripts from here: https://forum.magicmirror.builders/topic/6291/howto-turn-on-off-your-monitor-time-based-pir-button-app I have added some time based stuff.
+## Turn the Monitor On/Off Based on Movement
+If you want to power off your monitor with a script and turn it back on when movement is detected, follow the next steps.
+The scripts are based on those from here: https://forum.magicmirror.builders/topic/6291/howto-turn-on-off-your-monitor-time-based-pir-button-app. I have added some time-based functionality.
 
 ### Hardware
-You can use a simple PIR Sensor or a RCWL-0516 e.g. Both have the same wiring.
+You can use a simple PIR sensor or an RCWL-0516, for example. Both have the same wiring.
 - 5V
 - Ground
-- Out goes to the Pin we use in the script `monitor.py`. E.g. PIN GPIO17 => 11 on the board
+- Connect the output to the pin used in `monitor.py`, e.g. GPIO17 => pin 11 on the board.
 
-### Needed files
-The files you need are in the `monitor_on_off` directory. Copy them to the home directory of your pi user. By default: `/home/pi/`. If you renamed the user, please change the pathes in the `monitor.py` for the sh files.
+### Required Files
+The files you need are in the `monitor_on_off` directory. Copy them to your Pi user's home directory, which is `/home/pi/` by default. If you renamed the user, update the paths to the shell scripts in `monitor.py`.
 
-Now the files should be made execute able:
+Now make the files executable:
 ```bash
 chmod +x monitor_on.sh
 chmod +x monitor_off.sh
@@ -171,18 +189,18 @@ chmod +x monitor.py
 ```bash
 sudo nano /etc/rc.local
 ```
-Write the following line in the file (above the “exit 0”):
+Add the following line to the file (above `exit 0`):
 ```bash
 python3 /home/pi/monitor.py &
 ```
-save `ctrl + s` and close `ctrl + x`
+Save with `Ctrl + S` and close with `Ctrl + X`.
 
 ```bash
 sudo reboot
 ```
 
-### Changing the hostname with raspi-config / XServer crashes after
-Inf yopur are changing the hostname of you PI _after_ installation, you have to change / add the xauth config for Xserver.
+### X Server Crashes After Changing the Hostname
+If you change your Pi's hostname with `raspi-config` _after_ installation, you have to update or add the `xauth` configuration for the X server.
 
 Source: https://stackoverflow.com/questions/20611783/after-changing-hostname-gedit-and-other-x-clients-dont-open
 
@@ -190,52 +208,52 @@ Source: https://stackoverflow.com/questions/20611783/after-changing-hostname-ged
 xauth list
 ```
 
-Here you see the data you need. Copy the /unix:0 line and ass next add it:
+This shows the data you need. Copy the `/unix:0` entry and add it for the new hostname:
 
 ```bash
 xauth add "$(hostname)/unix:0" MIT-MAGIC-COOKIE-1 bd988401cbf8xxxxxxxxxxxxxxxxxxxx
 ```
 
-after `add` can insert the copied line but add the quotes and change the hostname to you new hostname.
+After `add`, you can insert the copied entry, but add quotes around the hostname/display field and replace the old hostname with your new one.
 
-## Installations for the Smart Mirror Dashbaord
+## Smart Mirror Dashboard Setup
 
 ### Basics
 
-Now we have to create a nice Dashbaord, which will be shown in the kisok mode. For the basics I had started like this:
-1. Create a new User / Person for the mirror
-2. Create a Dashbaord for the mirror
-3. login in the kiosk with the user and set the dashbaord to default
-4. choose the dark mode for themes
+Now we have to create a nice dashboard to display in kiosk mode. I started with these basic steps:
+1. Create a new user / person for the mirror.
+2. Create a dashboard for the mirror.
+3. Log in to the kiosk with that user and set the dashboard as the default.
+4. Choose dark mode for themes.
 
-The rest basically can be done in the Home Assistant with another browser.
+The rest can be done in Home Assistant using another browser.
 
-I have created a basic black and with theme, based on the google theme: https://github.com/JuanMTech/google-theme .
-If you have new them installed yet, you have to edit the `configuration.yaml ` by adding the following:
+I have created a basic black-and-white theme based on the Google theme: https://github.com/JuanMTech/google-theme.
+If you have not installed any themes yet, add the following to `configuration.yaml`:
 
 ```yaml
 frontend:
   themes: !include_dir_merge_named themes
 ```
 
-After that you can upload the `/themes/smart_mirror/smart_mirror.yaml` in the `/themes/` directory. Reload the yaml config in you Home Assistant.
+After that, upload `/themes/smart_mirror/smart_mirror.yaml` to the `/themes/` directory. Reload the YAML configuration in Home Assistant.
 
-Now you can set this Theme as default for the new Dashbaord.
+Now you can set this theme as the default for the new dashboard.
 
-This could be the last step, if you do not want go deeper into the rabbit hole and simply use the cards you already have. If so: Have fun :-) Else: see you in the next step!
+This could be the last step if you do not want to go deeper into the rabbit hole and prefer to use the cards you already have. If so, have fun :-) Otherwise, see you in the next step!
 <br>
 <br>
 
 ---
 
-### Advanced setup
-For the most following stuff you may need to install HACS: https://hacs.xyz/docs/setup/download/
+### Advanced Setup
+For most of the following steps, you may need to install HACS: https://hacs.xyz/docs/setup/download/
 <br><br><br>
-<u>The following HACS Addon I have used:</u>
+<u>I have used the following HACS additions:</u>
 <br>
-1. Kiosk Mode: https://github.com/maykar/kiosk-mode It hides the headerbar and menu.
+1. Kiosk Mode: https://github.com/maykar/kiosk-mode. It hides the header bar and menu.
 
-This is the config in my dashbaord `raw` file:
+This is the configuration in my dashboard's raw configuration editor:
 ```yaml
 kiosk_mode:
   non_admin_settings:
@@ -244,94 +262,103 @@ kiosk_mode:
 ```
 <br>
 
-2. For special purposes i have installed 3 Integrations:
+2. For specific purposes, I have installed the following integrations and cards:
 
-    **A garbage collection time:** https://github.com/mampfes/hacs_waste_collection_schedule `with HACS`
+  **A Garbage Collection Schedule:** https://github.com/mampfes/hacs_waste_collection_schedule `with HACS`
 
-    This will provide a need calendar with the configured garbage collections. You can simply use the calendar card in the 7 days list mode or use the home feed card from HACS: https://github.com/gadgetchnnel/lovelace-home-feed-card 
+  This provides a calendar with the configured garbage collection dates. You can use the calendar card in the seven-day list mode or the Home Feed Card from HACS: https://github.com/gadgetchnnel/lovelace-home-feed-card
 
-    My Config:
-    ```yaml
-    type: custom:home-feed-card
-    calendars:
-    - calendar.stadtreinigung_dresden
-    calendar_days_forward: 7
-    show_empty: false
-    compact_mode: true
-    show_icons: false
-    ```
+  My configuration:
+  ```yaml
+  type: custom:home-feed-card
+  calendars:
+  - calendar.stadtreinigung_dresden
+  calendar_days_forward: 7
+  show_empty: false
+  compact_mode: true
+  show_icons: false
+  ```
 
-    ***
-    **B gas station prices:** https://www.home-assistant.io/integrations/tankerkoenig/ `official plugin`
-    
-    This plugin provides a new service with alot of entries for the gas stations near by. The `API Key` option is a little bit hard to find: 
-    1. visit: https://creativecommons.tankerkoenig.de/
-    2. Click on `API-KEY`
-    3. Click on `API-KEY` again. the first time you are routed to the terms.
+  ***
 
-    After that you can configure the Integration.
-    
-    In first place, I have used a tile for every station and they are only visible if the station is open:
-    ```yaml
-    type: tile
-    entity: sensor.STATION_STREET_ADRESS_super
-    vertical: false
-    visibility:
-    - condition: state
-        entity: binary_sensor.STATION_STREET_ADRESS_status
-        state: 'on'
-    name: 'MY STREET ADRESS'
-    state_content:
-    - state
-    - fuel_type
-    layout_options:
-    grid_columns: 4
-    grid_rows: 1
-    ```
+  **B Gas Station Prices:** https://www.home-assistant.io/integrations/tankerkoenig/ `official integration`
 
-    But for the better looks, I have created my one tile for the `Tankerkoenig` Integration. You will find every Information you need in the other repository: https://github.com/freequenzart/Custom-Lovelance-Card-for-Tankerkoenig-integration
+  This integration provides fuel prices for nearby gas stations. The `API Key` option is a little hard to find:
+  1. Visit: https://creativecommons.tankerkoenig.de/
+  2. Click on `API-KEY`
+  3. Click on `API-KEY` again. The first click takes you to the terms.
 
+  After that, you can configure the integration.
 
-    ***
-    **C departure times for public transport:** https://github.com/VDenisyuk/home-assistant-transport `by hand`
-   
-    This one is special for some places. Maybe you have to pick another one for your region. The basic integration works fine but the linked lovelance card only worked after some changes so I had build my own:
+  Initially, I used a tile for each station, visible only when the station is open:
+  ```yaml
+  type: tile
+  entity: sensor.STATION_STREET_ADRESS_super
+  vertical: false
+  visibility:
+  - condition: state
+    entity: binary_sensor.STATION_STREET_ADRESS_status
+    state: 'on'
+  name: 'MY STREET ADRESS'
+  state_content:
+  - state
+  - fuel_type
+  layout_options:
+  grid_columns: 4
+  grid_rows: 1
+  ```
 
-    you will finde the code here: `custom_cards/dvb-card.js` [TBD]
-
-    > 1. Copy the dvb-card.js card module to the www directory of your Home Assistant. The same way you did for the sensor above. If it doesn't exist — create one.
-    
-    > 2. Go to your Home Assistant dashboard, click "Edit dashboard" at the right top corner and after that in the same top right corner choose "Manage resources".
-
-    > 3. Add new resource with URL: /local/dvb-card.js and click create. Go back to your dashboard and refresh the page. [as Javascript module]
-
-    > 4. Now you can add the custom card and integrate it with your sensor. Click "Add card -> Manual" or just go to "Raw configuration editor" and use this config.
-
-    example cofig:
-     ```yaml
-    type: custom:dvb-card
-    max_entries: 8
-    show_title: true
-    entities:
-    - sensor.YOUR_SELECTED_STREET
-    ```
-
-    Feel free to edit it to english etc :-)
-
-    For the integration config, please follow the linked guide.
+  For a better look, I created my own tile for the `Tankerkoenig` integration. You will find all the information you need in the other repository: https://github.com/freequenzart/Custom-Lovelance-Card-for-Tankerkoenig-integration
 
 
-    ***
-    **D Auto Reload Card:** `with HACS`
-   
-    After some time using the new setup, I recognised, that some Cards don't update anymore. The solution was to add the auto reload card which can be found here: https://github.com/ben8p/lovelace-auto-reload-card .
-    In the moment I have set it up to reload every 20min but I think, it can be set to 60min.
-   
-     ```yaml
-    type: custom:auto-reload-card
-    delay_in_min: 20
-    ```
-     
+  ***
+
+  **C Departure Times for Public Transport:** https://github.com/VDenisyuk/home-assistant-transport `manual installation`
+
+  This integration is specific to certain locations. You may have to choose another one for your region. The basic integration works fine, but the linked Lovelace card only worked after some changes, so I built my own:
+
+  You will find the code here: [custom_cards/dvb-card.js](custom_cards/dvb-card.js).
+
+  > 1. Copy the card module to the `www` directory of your Home Assistant installation. If the directory does not exist, create it.
+
+  > 2. Go to your Home Assistant dashboard, click "Edit dashboard" in the top-right corner, then choose "Manage resources" in the same corner.
+
+  > 3. Add a new resource with the URL `/local/dvb-card.js` and select the JavaScript module type, then click "Create". Go back to your dashboard and refresh the page.
+
+  > 4. Now you can add the custom card and integrate it with your sensor. Click "Add card -> Manual" or just go to "Raw configuration editor" and use this config.
+
+  Example configuration:
+  ```yaml
+  type: custom:dvb-card
+  max_entries: 8
+  show_title: true
+  entities:
+  - sensor.YOUR_SELECTED_STREET
+  ```
+
+  Feel free to translate it into English or another language :-)
+
+  For the integration config, please follow the linked guide.
+
+
+  ***
+
+  **D Auto Reload Card:** `with HACS`
+
+  After using the new setup for a while, I noticed that some cards stopped updating. The solution was to add the Auto Reload Card, which can be found here: https://github.com/ben8p/lovelace-auto-reload-card.
+  At the moment, I have set it to reload every 20 minutes, but I think it can be set to 60 minutes.
+
+  ```yaml
+  type: custom:auto-reload-card
+  delay_in_min: 20
+  ```
+
+  ***
+
+  **E onScreen Keyboard Card:** `with HACS`
+
+  For a simple on-screen keyboard solution, I have created the [onScreen Keyboard Card](https://github.com/freequenzart/onscreen-keyboard-card). It is available in HACS and lets you add an on-screen keyboard to your Home Assistant dashboard.
+
 <br>
 <br>
 
@@ -341,26 +368,26 @@ kiosk_mode:
 <br>
 <br>
 
-3. I have created some template sensors and used them in markdown cards:
+3. I have created some template sensors and used them in Markdown cards:
 `Settings` -> `Devices` -> `Helper` -> `Add` -> `Template` -> `Template for a Sensor`
 <br>
 
 ---
 
 #### Date and Time
-Sensor for Date with day names and month (e.g. in german, in my code I called it, "Deutsches Datum" -> german date)
+Sensor for the date with weekday and month names (in German; in my code, I call it "Deutsches Datum" -> German date):
 ```python
 {% set months = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"] %}
 {% set days = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]  %}
 {{ days[now().weekday()] }}, {{ now().day }}. {{ months[now().month-1] }} {{ now().year }}
 ```
 
-Sensor for time with 24h format (in my code I call it "Uhrzeit 24h" -> time 24h)
+Sensor for the time in 24-hour format (in my code, I call it "Uhrzeit 24h" -> time in 24-hour format):
 ```python
 {{ now().strftime('%H:%M') }}
 ```
 
-The markdown for the card looks like this:
+The Markdown for the card looks like this:
 ```yaml
 type: markdown
 entities:
@@ -376,10 +403,10 @@ content: |
 
 ---
 
-#### Welcome Message based on daytime
-From the good old Magic Mirrow project you maybe know the greetings in the mirror based on the current time of the day. if you need some thing like this, you can start with this basic example:
+#### Welcome Message Based on the Time of Day
+You may know the time-based greetings from the good old Magic Mirror project. If you want something similar, you can start with this basic example:
 
-Sensor for the text (in my code I call it "Botschaft im Spiegel" -> Message in mirror):
+Sensor for the text (in my code, I call it "Botschaft im Spiegel" -> message in the mirror):
 ```python
 {% if now().hour < 6 %}
   {{ [
@@ -425,7 +452,7 @@ Sensor for the text (in my code I call it "Botschaft im Spiegel" -> Message in m
   ] | random }}
 {% endif %}
 ```
-The markdown for the card looks like this:
+The Markdown for the card looks like this:
 ```yaml
 type: markdown
 entities:
@@ -440,7 +467,7 @@ content: |
 ---
 
 #### Headings
-For an better / identical look of the headings, I simply turned of the titles in the cards and used markdown cards like this:
+For a consistent look across headings, I simply turned off the titles in the cards and used Markdown cards like this:
 
 ```yaml
 type: markdown
@@ -448,8 +475,8 @@ content: |-
   ## 
   ## My Markdown Heading
 ```
-Or you may can use the "new" heading cards.
+Alternatively, you can use the "new" heading cards.
 
 
 ## Summary
-How you create the basic dashboard, is up on your own. You can used a grid or the new experimental areas. But I recomment to use stacks: horizonal / vertical.
+How you create the basic dashboard is up to you. You can use a grid or the new experimental areas, but I recommend using horizontal and vertical stacks.
